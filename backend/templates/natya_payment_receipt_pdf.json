@@ -1,0 +1,20 @@
+{
+  "name": "natya_payment_receipt_pdf",
+  "language": "en_US",
+  "category": "UTILITY",
+  "components": [
+    {
+      "type": "HEADER",
+      "format": "DOCUMENT"
+    },
+    {
+      "type": "BODY",
+      "text": "Hello {{1}}, your {{2}} {{3}} from {{4}} is attached as a PDF. Please keep it for your records.",
+      "example": {
+        "body_text": [
+          ["Vijay", "payment receipt", "BILL-0001", "Natya Billing"]
+        ]
+      }
+    }
+  ]
+}

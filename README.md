@@ -1,97 +1,34 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Natya Billing
 
-# Getting Started
+React Native billing client with a local Node.js, Express, and MySQL backend.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Local setup
 
-## Step 1: Start Metro
+1. Install MySQL and make sure a local MySQL account `root` with password `root` is available. The backend creates the `natya_billing` database and tables at startup.
+2. In `backend/`, run `npm install`. Copy `.env.example` to `.env`, configure Twilio Verify for login codes and WhatsApp Cloud API if sending bills/receipts, then run `npm start`.
+3. The first startup creates a Super Admin account with mobile `9000000001`. Sign in by requesting an SMS code. To use a different first admin mobile, set `INITIAL_USER_MOBILE` before first startup.
+4. In the project root, run `npm install`, then `npm start`; launch with `npm run android` or `npm run ios`.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+The app's API address is in `src/api.js`. Android emulator uses `10.0.2.2`; for a physical phone, change that host to the development computer's LAN IP. The phone and computer must share a network.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## SMS login codes
 
-```sh
-# Using npm
-npm start
+Login uses Twilio Verify. Create a Twilio Verify Service, then copy `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_VERIFY_SERVICE_SID` from Twilio into `backend/.env`; restart the backend afterward. The app accepts 10-digit Indian mobile numbers and the server sends them as `+91` numbers. Keep provider credentials on the backend and out of the React Native app. SMS delivery and Verify are usage-billed; the project does not log or return OTP values.
 
-# OR using Yarn
-yarn start
-```
+For local testing without SMS, set `NODE_ENV=development` and `OTP_DEV_CODE=0000` in `backend/.env`. The app will display the test code message, and `0000` can sign in to registered, unblocked accounts. This bypass is only enabled in explicit development mode; leave both unset in production.
 
-## Step 2: Build and run your app
+## WhatsApp PDF delivery
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+The app asks for the customer's 10-digit mobile number when the operator taps **Create Bill & Generate Receipt**. The backend generates a bill/invoice PDF with PDFKit, uploads it to Meta's WhatsApp Business Cloud API, then sends the PDF directly to the number. It does not open a share sheet. For Indian 10-digit customer numbers, the backend adds country code `91` when sending.
 
-### Android
+Set these backend `.env` values to enable sending:
 
-```sh
-# Using npm
-npm run android
+- `WHATSAPP_ACCESS_TOKEN`
+- `WHATSAPP_PHONE_NUMBER_ID`
+- `WHATSAPP_API_VERSION` (defaults to `v27.0`)
 
-# OR using Yarn
-yarn android
-```
+For a long-running backend, use a System User access token with WhatsApp messaging access; Meta's temporary API Setup token expires. The draft `backend/templates/natya_payment_receipt_pdf.json` defines a Utility template with a PDF document header and body fields for customer, document type, reference, and organization. Create it in WhatsApp Manager as a document-header template, add a sample PDF, and wait for Meta approval. Then set `WHATSAPP_TEMPLATE_NAME=natya_payment_receipt_pdf` and `WHATSAPP_TEMPLATE_LANGUAGE=en_US` in `backend/.env`. The backend sends the uploaded bill or receipt PDF in the header and fills the four body fields. Without an approved template and valid Cloud API credentials, the document is not delivered. These credentials come from a WhatsApp Business Platform account; an npm package alone cannot send through a personal WhatsApp account. The backend uses the official Cloud API over HTTPS and PDFKit for PDF creation.
 
-### iOS
+## Database settings
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Defaults: host `127.0.0.1`, port `3306`, MySQL user `root`, password `root`, database `natya_billing`. Override with `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`.
