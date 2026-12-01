@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { COLORS } from '../theme/colors';
 import {
   FlatList,
   StyleSheet,
@@ -147,17 +148,17 @@ export default function BillHistoryScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F6FA' },
+  container: { flex: 1, backgroundColor: COLORS.ivory },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   denied: { color: '#DC2626', fontSize: 15 },
   filterHeader: { padding: 16, paddingBottom: 8 },
   searchInput: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.gold,
     fontSize: 15,
     color: '#111827',
     marginBottom: 10,
@@ -167,15 +168,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: COLORS.gold,
   },
-  filterChipActive: { backgroundColor: '#4F46E5' },
+  filterChipActive: { backgroundColor: COLORS.maroon },
   filterText: { fontSize: 12, fontWeight: '700', color: '#374151' },
-  filterTextActive: { color: '#fff' },
+  filterTextActive: { color: COLORS.ivory },
   listContent: { padding: 16, paddingTop: 8 },
   emptyText: { textAlign: 'center', color: '#6B7280', marginTop: 32 },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderRadius: 12,
     padding: 16,
     marginBottom: 10,
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
-  billNo: { fontSize: 12, fontWeight: '700', color: '#4F46E5' },
+  billNo: { fontSize: 12, fontWeight: '700', color: COLORS.maroon },
   customerName: {
     fontSize: 16,
     fontWeight: '700',
@@ -202,7 +203,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: COLORS.ivory,
   },
   amtLabel: { fontSize: 11, color: '#6B7280' },
   amtValue: { fontSize: 15, fontWeight: '700', color: '#111827', marginTop: 2 },

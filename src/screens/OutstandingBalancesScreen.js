@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { COLORS } from '../theme/colors';
 import {
   FlatList,
   StyleSheet,
@@ -84,7 +85,7 @@ export default function OutstandingBalancesScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F6FA' },
+  container: { flex: 1, backgroundColor: COLORS.ivory },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   denied: { color: '#DC2626', fontSize: 15 },
   summaryBanner: {
@@ -116,7 +117,7 @@ const styles = StyleSheet.create({
   listContent: { padding: 16, paddingTop: 8 },
   emptyText: { textAlign: 'center', color: '#6B7280', marginTop: 32 },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderRadius: 12,
     padding: 16,
     marginBottom: 10,
@@ -125,7 +126,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   cardLeft: { flex: 1 },
-  billNo: { fontSize: 12, fontWeight: '700', color: '#4F46E5' },
+  billNo: { fontSize: 12, fontWeight: '700', color: COLORS.maroon },
   customerName: {
     fontSize: 16,
     fontWeight: '700',

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { COLORS } from '../theme/colors';
 import {
   FlatList,
   StyleSheet,
@@ -113,24 +114,24 @@ export default function SearchCustomersScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F6FA' },
+  container: { flex: 1, backgroundColor: COLORS.ivory },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   denied: { color: '#DC2626', fontSize: 15 },
   searchBox: { padding: 16, paddingBottom: 8 },
   searchInput: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.gold,
     fontSize: 15,
     color: '#111827',
   },
   listContent: { padding: 16, paddingTop: 8 },
   emptyText: { textAlign: 'center', color: '#6B7280', marginTop: 32 },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderRadius: 12,
     padding: 16,
     marginBottom: 10,
@@ -153,20 +154,20 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: COLORS.ivory,
   },
   secondaryBtn: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: COLORS.ivory,
   },
   secondaryText: { color: '#374151', fontWeight: '600', fontSize: 13 },
   primaryBtn: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: '#4F46E5',
+    backgroundColor: COLORS.maroon,
   },
-  primaryText: { color: '#fff', fontWeight: '600', fontSize: 13 },
+  primaryText: { color: COLORS.ivory, fontWeight: '600', fontSize: 13 },
 });

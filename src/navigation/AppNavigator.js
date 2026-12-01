@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { COLORS } from '../theme/colors';
 import {
   BackHandler,
   Modal,
@@ -205,9 +206,9 @@ function organizationLabel(user) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F5F6FA' },
+  root: { flex: 1, backgroundColor: COLORS.ivory },
   header: {
-    backgroundColor: '#4F46E5',
+    backgroundColor: COLORS.maroon,
     paddingBottom: 14,
     paddingHorizontal: 14,
     flexDirection: 'row',
@@ -222,10 +223,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
   },
-  backText: { color: '#fff', fontSize: 20, fontWeight: '700' },
+  backText: { color: COLORS.ivory, fontSize: 20, fontWeight: '700' },
   headerTitle: {
     flex: 1,
-    color: '#fff',
+    color: COLORS.ivory,
     fontSize: 18,
     fontWeight: '700',
   },
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: 10,
   },
-  menuButtonText: { color: '#fff', fontSize: 20, fontWeight: '700' },
+  menuButtonText: { color: COLORS.ivory, fontSize: 20, fontWeight: '700' },
   drawerShade: {
     flex: 1,
     flexDirection: 'row',
@@ -250,7 +251,7 @@ const styles = StyleSheet.create({
     width: 310,
     maxWidth: '84%',
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     paddingHorizontal: 18,
     elevation: 12,
   },
@@ -280,8 +281,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: COLORS.ivory,
   },
-  drawerIcon: { width: 34, fontSize: 19, color: '#4F46E5' },
+  drawerIcon: { width: 34, fontSize: 19, color: COLORS.maroon },
   drawerText: { color: '#1F2937', fontSize: 14, fontWeight: '600' },
 });

@@ -1,4 +1,5 @@
 import { formatINR } from './money';
+import { COLORS } from '../theme/colors';
 
 export const formatReceiptDate = iso => {
   if (!iso) {
@@ -51,14 +52,24 @@ export const buildReceiptHtml = (receipt, org) => `<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <style>
-  body { font-family: Arial, sans-serif; color: #111827; padding: 24px; }
-  .header { display: flex; align-items: center; border-bottom: 2px solid #4F46E5; padding-bottom: 12px; margin-bottom: 16px; }
-  .logo { width: 44px; height: 44px; border-radius: 10px; background: #4F46E5; color: #fff; font-weight: bold; font-size: 22px; text-align: center; line-height: 44px; margin-right: 12px; }
+  body { font-family: Arial, sans-serif; color: ${COLORS.maroon}; background: ${
+  COLORS.ivory
+}; padding: 24px; }
+  .header { display: flex; align-items: center; border-bottom: 2px solid ${
+    COLORS.gold
+  }; padding-bottom: 12px; margin-bottom: 16px; }
+  .logo { width: 44px; height: 44px; border-radius: 10px; background: ${
+    COLORS.maroon
+  }; color: ${
+  COLORS.ivory
+}; font-weight: bold; font-size: 22px; text-align: center; line-height: 44px; margin-right: 12px; }
   .title { font-size: 20px; font-weight: bold; }
-  .sub { font-size: 12px; color: #6B7280; }
+  .sub { font-size: 12px; color: ${COLORS.maroon}; }
   table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-  td { padding: 8px 4px; border-bottom: 1px solid #E5E7EB; font-size: 14px; }
-  td.label { color: #6B7280; width: 45%; }
+  td { padding: 8px 4px; border-bottom: 1px solid ${
+    COLORS.gold
+  }; font-size: 14px; }
+  td.label { color: ${COLORS.maroon}; width: 45%; }
   td.val { font-weight: 600; text-align: right; }
 </style>
 </head>

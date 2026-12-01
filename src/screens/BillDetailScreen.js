@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { COLORS } from '../theme/colors';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -210,13 +211,13 @@ export default function BillDetailScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F6FA' },
+  container: { flex: 1, backgroundColor: COLORS.ivory },
   disabledBtn: { opacity: 0.6 },
   content: { padding: 16, paddingBottom: 32 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyText: { color: '#6B7280', fontSize: 14 },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
@@ -227,10 +228,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  billNo: { color: '#4F46E5', fontWeight: '700', fontSize: 14 },
+  billNo: { color: COLORS.maroon, fontWeight: '700', fontSize: 14 },
   statusTag: {
-    backgroundColor: '#EEF2FF',
-    color: '#4F46E5',
+    backgroundColor: COLORS.ivory,
+    color: COLORS.maroon,
     fontWeight: '700',
     fontSize: 12,
     paddingHorizontal: 10,
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
   },
   sub: { color: '#6B7280', marginTop: 2 },
   feeLine: { color: '#374151', marginTop: 8, fontWeight: '500' },
-  divider: { height: 1, backgroundColor: '#E5E7EB', marginVertical: 12 },
+  divider: { height: 1, backgroundColor: COLORS.gold, marginVertical: 12 },
   metricRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -257,12 +258,12 @@ const styles = StyleSheet.create({
   balanceText: { color: '#D97706' },
   payBtn: {
     marginTop: 10,
-    backgroundColor: '#4F46E5',
+    backgroundColor: COLORS.maroon,
     paddingVertical: 14,
     borderRadius: 10,
     alignItems: 'center',
   },
-  payBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  payBtnText: { color: COLORS.ivory, fontWeight: '700', fontSize: 15 },
   sectionTitle: {
     fontSize: 15,
     fontWeight: '700',
@@ -270,7 +271,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   receiptCard: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
@@ -279,7 +280,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   receiptInfo: { flex: 1, marginRight: 10 },
-  receiptNo: { fontSize: 12, fontWeight: '700', color: '#4F46E5' },
+  receiptNo: { fontSize: 12, fontWeight: '700', color: COLORS.maroon },
   receiptPaid: {
     fontSize: 15,
     fontWeight: '700',
@@ -288,12 +289,12 @@ const styles = StyleSheet.create({
   },
   receiptMeta: { fontSize: 12, color: '#6B7280', marginTop: 4 },
   viewBtn: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: COLORS.ivory,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
   },
-  viewBtnText: { color: '#4F46E5', fontWeight: '700', fontSize: 13 },
+  viewBtnText: { color: COLORS.maroon, fontWeight: '700', fontSize: 13 },
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -301,7 +302,7 @@ const styles = StyleSheet.create({
   },
   keyboardAvoid: { flex: 1 },
   sheet: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     padding: 20,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
@@ -310,7 +311,7 @@ const styles = StyleSheet.create({
   sheetSub: { color: '#6B7280', marginTop: 4, marginBottom: 14 },
   input: {
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.gold,
     borderRadius: 10,
     padding: 12,
     marginBottom: 12,
@@ -327,19 +328,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: COLORS.ivory,
   },
-  methodChipActive: { backgroundColor: '#4F46E5' },
+  methodChipActive: { backgroundColor: COLORS.maroon },
   methodText: { color: '#374151', fontWeight: '600' },
-  methodTextActive: { color: '#fff', fontWeight: '600' },
+  methodTextActive: { color: COLORS.ivory, fontWeight: '600' },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
   btn: {
-    backgroundColor: '#4F46E5',
+    backgroundColor: COLORS.maroon,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 10,
   },
-  btnGhost: { backgroundColor: '#F3F4F6' },
+  btnGhost: { backgroundColor: COLORS.ivory },
   ghostText: { color: '#374151', fontWeight: '600' },
-  saveText: { color: '#fff', fontWeight: '600' },
+  saveText: { color: COLORS.ivory, fontWeight: '600' },
 });

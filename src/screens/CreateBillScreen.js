@@ -16,7 +16,10 @@ import { useApp } from '../context/AppContext';
 import { PAYMENT_METHODS } from '../data/dummy';
 import { formatINR, round2, subtractMoney, toPaise } from '../utils/money';
 import { can } from '../utils/permissions';
-import { api } from '../api';
+import Share from 'react-native-share';
+import RNFS from 'react-native-fs';
+import { API_URL } from '../api';
+import { COLORS } from '../theme/colors';
 
 export default function CreateBillScreen({ navigation, route }) {
   const { currentUser, fees, customers, createBill } = useApp();
@@ -78,33 +81,60 @@ export default function CreateBillScreen({ navigation, route }) {
       );
     setSubmitting(true);
     setMobilePrompt(false);
-    const res = await createBill({
-      customerName,
-      customerMobile,
-      feeId: selectedFeeId,
-      initialPaid: initialPaid.trim() === '' ? 0 : initialPaid,
-      paymentMethod,
-    });
+    let res;
+    let whatsappOpened = false;
+    try {
+      res = await createBill({
+        customerName,
+        customerMobile: customerMobile.trim(),
+        feeId: selectedFeeId,
+        initialPaid: initialPaid.trim() === '' ? 0 : initialPaid,
+        paymentMethod,
+      });
+    } catch (error) {
+      setSubmitting(false);
+      return Alert.alert('Cannot create bill', error.message || 'Please try again.');
+    }
     if (!res.ok) {
       setSubmitting(false);
       return Alert.alert('Cannot create bill', res.message);
     }
     try {
-      await api(`/bills/${res.bill.id}/whatsapp`, {
-        method: 'POST',
-        authToken: currentUser.accessToken,
-        body: '{}',
+      const path = `${RNFS.CachesDirectoryPath}/${String(
+        res.bill.billNumber,
+      ).replace(/[^a-zA-Z0-9_-]/g, '_')}-${Date.now()}.pdf`;
+      const download = await RNFS.downloadFile({
+        fromUrl: `${API_URL}/bills/${res.bill.id}/pdf`,
+        toFile: path,
+        headers: { Authorization: `Bearer ${currentUser.accessToken}` },
+      }).promise;
+      if (download.statusCode < 200 || download.statusCode >= 300) {
+        let detail = '';
+        try {
+          detail = await RNFS.readFile(path, 'utf8');
+        } catch {}
+        throw new Error(
+          detail || `Could not download bill PDF (${download.statusCode}).`,
+        );
+      }
+      const shareResult = await Share.shareSingle({
+        social: Share.Social.WHATSAPP,
+        url: `file://${path}`,
+        type: 'application/pdf',
+        filename: `${res.bill.billNumber}.pdf`,
+        message: `Bill ${res.bill.billNumber} for ${customerMobile}`,
+        whatsAppNumber: `91${customerMobile.replace(/\D/g, '')}`,
       });
-      Alert.alert(
-        'Bill generated',
-        `PDF bill sent directly to ${customerMobile} on WhatsApp.`,
-      );
+      whatsappOpened = shareResult?.success !== false;
     } catch (error) {
       Alert.alert(
         'Bill generated',
-        `Bill ${res.bill.billNumber} was created. WhatsApp delivery failed: ${error.message}`,
+        `Bill ${res.bill.billNumber} created. PDF sharing could not be opened: ${error.message}`,
       );
+    } finally {
+      setSubmitting(false);
     }
+    if (!whatsappOpened) return;
     if (res.receipt) {
       navigation.replace('Receipt', { receiptId: res.receipt.id });
     } else {
@@ -309,8 +339,16 @@ export default function CreateBillScreen({ navigation, route }) {
                 <TouchableOpacity onPress={() => setMobilePrompt(false)}>
                   <Text style={styles.cancelText}>Cancel</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.confirmBtn, submitting && styles.disabledBtn]} onPress={onSubmit} disabled={submitting}>
-                  {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.confirmText}>Generate bill</Text>}
+                <TouchableOpacity
+                  style={[styles.confirmBtn, submitting && styles.disabledBtn]}
+                  onPress={onSubmit}
+                  disabled={submitting}
+                >
+                  {submitting ? (
+                    <ActivityIndicator color="#FFF8E9" />
+                  ) : (
+                    <Text style={styles.confirmText}>Generate bill</Text>
+                  )}
                 </TouchableOpacity>
               </View>
             </View>
@@ -322,7 +360,7 @@ export default function CreateBillScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F6FA' },
+  container: { flex: 1, backgroundColor: COLORS.ivory },
   disabledBtn: { opacity: 0.6 },
   content: { padding: 16, paddingBottom: 40 },
   center: {
@@ -340,7 +378,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: '#FFF8E9',
     borderRadius: 12,
     padding: 14,
     marginBottom: 12,
@@ -348,7 +386,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C6A15B',
     borderRadius: 10,
     padding: 12,
     marginBottom: 10,
@@ -364,11 +402,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 8,
     paddingHorizontal: 10,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: '#F4E8D0',
     borderRadius: 8,
     marginBottom: 6,
   },
-  suggestName: { fontWeight: '600', color: '#4F46E5' },
+  suggestName: { fontWeight: '600', color: '#701C32' },
   suggestMobile: { color: '#4B5563' },
   emptyText: { color: '#6B7280', fontSize: 14 },
   feeGrid: {
@@ -379,26 +417,26 @@ const styles = StyleSheet.create({
   },
   feeCard: {
     width: '48%',
-    backgroundColor: '#fff',
+    backgroundColor: '#FFF8E9',
     borderRadius: 12,
     padding: 14,
     borderWidth: 1.5,
-    borderColor: '#E5E7EB',
+    borderColor: '#C6A15B',
     elevation: 1,
   },
   feeCardActive: {
-    borderColor: '#4F46E5',
-    backgroundColor: '#EEF2FF',
+    borderColor: '#701C32',
+    backgroundColor: '#F4E8D0',
   },
   feeName: { fontSize: 14, fontWeight: '600', color: '#111827' },
-  feeTextActive: { color: '#4F46E5' },
+  feeTextActive: { color: '#701C32' },
   feeAmount: {
     fontSize: 18,
     fontWeight: '700',
     color: '#111827',
     marginTop: 6,
   },
-  feeAmountActive: { color: '#4F46E5' },
+  feeAmountActive: { color: '#701C32' },
   quickRow: {
     flexDirection: 'row',
     gap: 8,
@@ -406,12 +444,12 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   quickBtn: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: '#F4E8D0',
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 8,
   },
-  quickBtnText: { color: '#4F46E5', fontSize: 12, fontWeight: '600' },
+  quickBtnText: { color: '#701C32', fontSize: 12, fontWeight: '600' },
   methodLabel: {
     fontSize: 13,
     fontWeight: '600',
@@ -424,13 +462,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#F4E8D0',
   },
-  methodChipActive: { backgroundColor: '#4F46E5' },
+  methodChipActive: { backgroundColor: '#701C32' },
   methodText: { color: '#374151', fontSize: 13, fontWeight: '600' },
-  methodTextActive: { color: '#fff' },
+  methodTextActive: { color: '#FFF8E9' },
   summaryCard: {
-    backgroundColor: '#fff',
+    backgroundColor: '#FFF8E9',
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
@@ -444,19 +482,19 @@ const styles = StyleSheet.create({
   summaryLabel: { color: '#6B7280', fontSize: 14 },
   summaryValue: { fontWeight: '700', fontSize: 15, color: '#111827' },
   paidColor: { color: '#059669' },
-  divider: { height: 1, backgroundColor: '#E5E7EB', marginVertical: 8 },
+  divider: { height: 1, backgroundColor: '#C6A15B', marginVertical: 8 },
   balanceLabel: { fontSize: 15, fontWeight: '700', color: '#111827' },
   balanceValue: { fontSize: 18, fontWeight: '700' },
   dueColor: { color: '#D97706' },
   errorColor: { color: '#DC2626' },
   submitBtn: {
-    backgroundColor: '#4F46E5',
+    backgroundColor: '#701C32',
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
     elevation: 2,
   },
-  submitText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  submitText: { color: '#FFF8E9', fontSize: 16, fontWeight: '700' },
   modalShade: {
     flex: 1,
     backgroundColor: 'rgba(17,24,39,0.5)',
@@ -464,7 +502,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalKeyboardAvoid: { flex: 1 },
-  modalCard: { backgroundColor: '#fff', padding: 20, borderRadius: 16 },
+  modalCard: { backgroundColor: '#FFF8E9', padding: 20, borderRadius: 16 },
   modalTitle: { fontSize: 18, fontWeight: '700', color: '#111827' },
   modalHint: { color: '#6B7280', marginVertical: 10, lineHeight: 19 },
   modalActions: {
@@ -475,10 +513,10 @@ const styles = StyleSheet.create({
   },
   cancelText: { color: '#6B7280', fontWeight: '600' },
   confirmBtn: {
-    backgroundColor: '#4F46E5',
+    backgroundColor: '#701C32',
     borderRadius: 9,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  confirmText: { color: '#fff', fontWeight: '700' },
+  confirmText: { color: '#FFF8E9', fontWeight: '700' },
 });

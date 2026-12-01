@@ -1,6 +1,7 @@
 const PDFDocument = require('pdfkit');
 const { Buffer } = require('buffer');
 const { formatINR } = require('./money');
+const colors = require('./colors');
 
 function formatDate(value) {
   const d = new Date(value);
@@ -23,9 +24,9 @@ function generateReceiptPdfBuffer(receipt, organization) {
     doc.on('data', chunk => chunks.push(chunk));
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
-    doc.roundedRect(48, 48, 44, 44, 10).fill('#4F46E5');
+    doc.roundedRect(48, 48, 44, 44, 10).fill(colors.maroon);
     doc
-      .fillColor('#FFFFFF')
+      .fillColor(colors.ivory)
       .font('Helvetica-Bold')
       .fontSize(20)
       .text(organization.logo_text || 'N', 48, 60, {
@@ -34,26 +35,26 @@ function generateReceiptPdfBuffer(receipt, organization) {
       });
 
     doc
-      .fillColor('#111827')
+      .fillColor(colors.maroon)
       .font('Helvetica-Bold')
       .fontSize(18)
       .text(organization.name, 106, 50);
-    doc
-      .fillColor('#6B7280')
-      .font('Helvetica')
-      .fontSize(10)
-      .text(`${organization.address} | ${organization.phone}`, 106, 73);
+    // doc
+    //   .fillColor(colors.maroon)
+    //   .font('Helvetica')
+    //   .fontSize(10)
+    //   .text(`${organization.address} | ${organization.phone}`, 106, 73);
 
     doc
       .moveTo(48, 108)
       .lineTo(547, 108)
-      .strokeColor('#E5E7EB')
+      .strokeColor(colors.gold)
       .lineWidth(1.5)
       .stroke();
 
-    doc.roundedRect(48, 124, 499, 28, 6).fill('#EEF2FF');
+    doc.roundedRect(48, 124, 499, 28, 6).fill(colors.ivory);
     doc
-      .fillColor('#4F46E5')
+      .fillColor(colors.maroon)
       .font('Helvetica-Bold')
       .fontSize(11)
       .text('OFFICIAL PAYMENT RECEIPT', 48, 133, {
@@ -78,15 +79,15 @@ function generateReceiptPdfBuffer(receipt, organization) {
     let y = 174;
     rows.forEach(([label, val], idx) => {
       if (idx % 2 === 0) {
-        doc.rect(48, y - 4, 499, 24).fill('#F9FAFB');
+        doc.rect(48, y - 4, 499, 24).fill(colors.ivory);
       }
       doc
-        .fillColor('#6B7280')
+        .fillColor(colors.maroon)
         .font('Helvetica')
         .fontSize(11)
         .text(label, 58, y + 2, { width: 220 });
       doc
-        .fillColor('#111827')
+        .fillColor(colors.maroon)
         .font('Helvetica-Bold')
         .fontSize(11)
         .text(String(val), 280, y + 2, { width: 257, align: 'right' });
@@ -96,12 +97,12 @@ function generateReceiptPdfBuffer(receipt, organization) {
     doc
       .moveTo(48, y + 12)
       .lineTo(547, y + 12)
-      .strokeColor('#E5E7EB')
+      .strokeColor(colors.gold)
       .lineWidth(1)
       .stroke();
 
     doc
-      .fillColor('#6B7280')
+      .fillColor(colors.maroon)
       .font('Helvetica')
       .fontSize(10)
       .text('Thank you for your payment.', 48, y + 26, {
@@ -121,9 +122,9 @@ function generateBillPdfBuffer(bill, organization) {
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
 
-    doc.roundedRect(48, 48, 44, 44, 10).fill('#4F46E5');
+    doc.roundedRect(48, 48, 44, 44, 10).fill(colors.maroon);
     doc
-      .fillColor('#FFFFFF')
+      .fillColor(colors.ivory)
       .font('Helvetica-Bold')
       .fontSize(20)
       .text(organization.logo_text || 'N', 48, 60, {
@@ -131,24 +132,24 @@ function generateBillPdfBuffer(bill, organization) {
         align: 'center',
       });
     doc
-      .fillColor('#111827')
+      .fillColor(colors.maroon)
       .font('Helvetica-Bold')
       .fontSize(18)
       .text(organization.name, 106, 50);
-    doc
-      .fillColor('#6B7280')
-      .font('Helvetica')
-      .fontSize(10)
-      .text(`${organization.address} | ${organization.phone}`, 106, 73);
+    // doc
+    //   .fillColor(colors.maroon)
+    //   .font('Helvetica')
+    //   .fontSize(10)
+    //   .text(`${organization.address} | ${organization.phone}`, 106, 73);
     doc
       .moveTo(48, 108)
       .lineTo(547, 108)
-      .strokeColor('#E5E7EB')
+      .strokeColor(colors.gold)
       .lineWidth(1.5)
       .stroke();
-    doc.roundedRect(48, 124, 499, 28, 6).fill('#EEF2FF');
+    doc.roundedRect(48, 124, 499, 28, 6).fill(colors.ivory);
     doc
-      .fillColor('#4F46E5')
+      .fillColor(colors.maroon)
       .font('Helvetica-Bold')
       .fontSize(11)
       .text('OFFICIAL BILL / INVOICE', 48, 133, {
@@ -169,14 +170,14 @@ function generateBillPdfBuffer(bill, organization) {
     ];
     let y = 174;
     rows.forEach(([label, value], index) => {
-      if (index % 2 === 0) doc.rect(48, y - 4, 499, 26).fill('#F9FAFB');
+      if (index % 2 === 0) doc.rect(48, y - 4, 499, 26).fill(colors.ivory);
       doc
-        .fillColor('#6B7280')
+        .fillColor(colors.maroon)
         .font('Helvetica')
         .fontSize(11)
         .text(label, 58, y + 2, { width: 220 });
       doc
-        .fillColor('#111827')
+        .fillColor(colors.maroon)
         .font('Helvetica-Bold')
         .fontSize(11)
         .text(String(value ?? '-'), 280, y + 2, { width: 257, align: 'right' });
@@ -185,11 +186,11 @@ function generateBillPdfBuffer(bill, organization) {
     doc
       .moveTo(48, y + 12)
       .lineTo(547, y + 12)
-      .strokeColor('#E5E7EB')
+      .strokeColor(colors.gold)
       .lineWidth(1)
       .stroke();
     doc
-      .fillColor('#6B7280')
+      .fillColor(colors.maroon)
       .font('Helvetica')
       .fontSize(10)
       .text('Thank you for your business.', 48, y + 26, {

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { COLORS } from '../theme/colors';
 import {
   ActivityIndicator,
   Alert,
@@ -142,7 +143,7 @@ export default function LoginScreen() {
           accessibilityRole="button"
         >
           {busy ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={COLORS.ivory} />
           ) : (
             <Text style={styles.buttonText}>
               {otpSent ? 'Verify and sign in' : 'Send login code'}
@@ -165,19 +166,19 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F6FA' },
+  container: { flex: 1, backgroundColor: COLORS.ivory },
   content: { flexGrow: 1, justifyContent: 'center', padding: 24 },
   logo: {
     alignSelf: 'center',
     width: 72,
     height: 72,
     borderRadius: 20,
-    backgroundColor: '#29236F',
+    backgroundColor: COLORS.maroon,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
-  logoText: { color: '#fff', fontSize: 36, fontWeight: '700' },
+  logoText: { color: COLORS.ivory, fontSize: 36, fontWeight: '700' },
   title: {
     fontSize: 27,
     fontWeight: '700',
@@ -193,13 +194,13 @@ const styles = StyleSheet.create({
   },
   label: { color: '#374151', fontWeight: '600', marginBottom: 7 },
   input: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 14,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.gold,
     fontSize: 16,
     color: '#111827',
   },
@@ -209,7 +210,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     paddingVertical: 6,
   },
-  changeNumberText: { color: '#4F46E5', fontWeight: '600' },
+  changeNumberText: { color: COLORS.maroon, fontWeight: '600' },
   error: {
     color: '#B91C1C',
     backgroundColor: '#FEF2F2',
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   button: {
-    backgroundColor: '#4F46E5',
+    backgroundColor: COLORS.maroon,
     minHeight: 52,
     padding: 15,
     borderRadius: 12,
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   buttonDisabled: { opacity: 0.65 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  buttonText: { color: COLORS.ivory, fontSize: 16, fontWeight: '700' },
   resend: { alignSelf: 'center', marginTop: 18, padding: 10 },
-  resendText: { color: '#4F46E5', fontWeight: '600' },
+  resendText: { color: COLORS.maroon, fontWeight: '600' },
 });

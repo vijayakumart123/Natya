@@ -65,7 +65,13 @@ export const initialUsers = [
 ];
 
 export const initialFees = [
-  { id: 1, organizationId: 1, name: 'Standard Fee', amount: 1500, active: true },
+  {
+    id: 1,
+    organizationId: 1,
+    name: 'Standard Fee',
+    amount: 1500,
+    active: true,
+  },
   { id: 2, organizationId: 1, name: 'Premium Fee', amount: 3000, active: true },
   { id: 3, organizationId: 1, name: 'Basic Fee', amount: 800, active: false },
 ];

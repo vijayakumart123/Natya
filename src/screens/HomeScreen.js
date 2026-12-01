@@ -1,4 +1,5 @@
 import React from 'react';
+import { COLORS } from '../theme/colors';
 import {
   View,
   Text,
@@ -26,7 +27,7 @@ export default function HomeScreen({ navigation, onOpenDrawer }) {
     {
       label: 'Total Bills',
       value: dashboardStats.totalBills,
-      color: '#4F46E5',
+      color: COLORS.maroon,
     },
     {
       label: "Today's Collection",
@@ -169,9 +170,9 @@ export default function HomeScreen({ navigation, onOpenDrawer }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F6FA' },
+  container: { flex: 1, backgroundColor: COLORS.ivory },
   header: {
-    backgroundColor: '#4F46E5',
+    backgroundColor: COLORS.maroon,
     paddingBottom: 18,
     paddingHorizontal: 16,
   },
@@ -190,7 +191,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
   },
-  drawerButtonText: { color: '#fff', fontSize: 21, fontWeight: '700' },
+  drawerButtonText: { color: COLORS.ivory, fontSize: 21, fontWeight: '700' },
   headerBottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginBottom: 0,
   },
-  hello: { color: '#fff', fontSize: 18, fontWeight: '700', flexShrink: 1 },
+  hello: { color: COLORS.ivory, fontSize: 18, fontWeight: '700', flexShrink: 1 },
   badge: {
     alignSelf: 'flex-start',
     backgroundColor: 'rgba(255,255,255,0.2)',
@@ -213,14 +214,14 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     marginTop: 6,
   },
-  badgeText: { color: '#fff', fontSize: 12, fontWeight: '600' },
+  badgeText: { color: COLORS.ivory, fontSize: 12, fontWeight: '600' },
   logoutBtn: {
     backgroundColor: 'rgba(255,255,255,0.18)',
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 10,
   },
-  logout: { color: '#fff', fontWeight: '600' },
+  logout: { color: COLORS.ivory, fontWeight: '600' },
   scrollContent: { padding: 16, paddingBottom: 32 },
   statsGrid: {
     flexDirection: 'row',
@@ -229,7 +230,7 @@ const styles = StyleSheet.create({
   },
   statCard: {
     width: '48%',
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderRadius: 12,
     padding: 14,
     marginBottom: 12,
@@ -247,7 +248,7 @@ const styles = StyleSheet.create({
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     padding: 16,
     borderRadius: 12,
     marginBottom: 10,

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { COLORS } from '../theme/colors';
 import {
   Alert,
   ScrollView,
@@ -11,7 +12,7 @@ import RNFS from 'react-native-fs';
 import FileViewer from 'react-native-file-viewer';
 import Share from 'react-native-share';
 import { useApp } from '../context/AppContext';
-import { API_URL, api } from '../api';
+import { API_URL } from '../api';
 import { formatINR } from '../utils/money';
 import { formatReceiptDate } from '../utils/pdfReceipt';
 
@@ -32,17 +33,22 @@ export default function ReceiptScreen({ route }) {
   const onSendPdfWhatsApp = async () => {
     setBusy(true);
     try {
-      await api(`/receipts/${receipt.id}/whatsapp`, {
-        method: 'POST',
-        authToken: currentUser.accessToken,
-        body: '{}',
+      const localPath = await downloadReceiptPdf();
+      const digits = String(receipt.customerMobile || '').replace(/\D/g, '');
+      await Share.shareSingle({
+        social: Share.Social.WHATSAPP,
+        whatsAppNumber: digits.length === 10 ? `91${digits}` : digits,
+        url: `file://${localPath}`,
+        type: 'application/pdf',
+        message: `Payment receipt ${receipt.receiptNumber}`,
       });
-      Alert.alert(
-        'PDF submitted to WhatsApp',
-        `Meta accepted the receipt PDF request for ${receipt.customerMobile}. Delivery is not confirmed until WhatsApp reports it as delivered.`,
-      );
     } catch (error) {
-      Alert.alert('WhatsApp send failed', error.message);
+      if (!error?.message?.toLowerCase().includes('cancel')) {
+        Alert.alert(
+          'Could not open WhatsApp',
+          error.message || 'Install WhatsApp and try again.',
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -151,15 +157,15 @@ export default function ReceiptScreen({ route }) {
         </Text>
       </View>
 
-      <TouchableOpacity
+      {/* <TouchableOpacity
         style={[styles.whatsappBtn, busy && styles.disabledBtn]}
         onPress={onSendPdfWhatsApp}
         disabled={busy}
       >
-        <Text style={styles.btnText}>
+      <Text style={styles.btnText}>
           {busy ? 'Please wait…' : 'Send PDF via WhatsApp'}
-        </Text>
-      </TouchableOpacity>
+        </Text> 
+      </TouchableOpacity> */}
 
       <TouchableOpacity
         style={[styles.shareBtn, busy && styles.disabledBtn]}
@@ -183,12 +189,12 @@ export default function ReceiptScreen({ route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F6FA' },
+  container: { flex: 1, backgroundColor: COLORS.ivory },
   content: { padding: 16, paddingBottom: 36 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  emptyText: { color: '#6B7280' },
+  emptyText: { color: COLORS.maroon },
   receiptPaper: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderRadius: 14,
     padding: 18,
     marginBottom: 16,
@@ -199,30 +205,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: COLORS.gold,
   },
   logoBadge: {
     width: 48,
     height: 48,
     borderRadius: 12,
-    backgroundColor: '#4F46E5',
+    backgroundColor: COLORS.maroon,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
-  logoText: { color: '#fff', fontSize: 24, fontWeight: '700' },
+  logoText: { color: COLORS.ivory, fontSize: 24, fontWeight: '700' },
   orgInfo: { flex: 1 },
-  orgName: { fontSize: 17, fontWeight: '700', color: '#111827' },
-  orgSub: { fontSize: 12, color: '#6B7280', marginTop: 1 },
+  orgName: { fontSize: 17, fontWeight: '700', color: COLORS.maroon },
+  orgSub: { fontSize: 12, color: COLORS.maroon, marginTop: 1 },
   banner: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: COLORS.ivory,
     paddingVertical: 8,
     borderRadius: 8,
     marginVertical: 14,
     alignItems: 'center',
   },
   bannerText: {
-    color: '#4F46E5',
+    color: COLORS.maroon,
     fontWeight: '700',
     fontSize: 12,
     letterSpacing: 0.8,
@@ -232,11 +238,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: COLORS.ivory,
   },
-  rowLabel: { color: '#6B7280', fontSize: 13 },
+  rowLabel: { color: COLORS.maroon, fontSize: 13 },
   rowValue: {
-    color: '#111827',
+    color: COLORS.maroon,
     fontWeight: '700',
     fontSize: 13,
     textAlign: 'right',
@@ -247,31 +253,31 @@ const styles = StyleSheet.create({
     marginTop: 14,
     textAlign: 'center',
     fontSize: 12,
-    color: '#6B7280',
+    color: COLORS.maroon,
   },
   whatsappBtn: {
-    backgroundColor: '#16A34A',
+    backgroundColor: COLORS.maroon,
     paddingVertical: 15,
     borderRadius: 12,
     alignItems: 'center',
     marginBottom: 10,
   },
   shareBtn: {
-    backgroundColor: '#4F46E5',
+    backgroundColor: COLORS.maroon,
     paddingVertical: 15,
     borderRadius: 12,
     alignItems: 'center',
     marginBottom: 10,
   },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  btnText: { color: COLORS.ivory, fontWeight: '700', fontSize: 15 },
   pdfBtn: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderWidth: 1.5,
-    borderColor: '#4F46E5',
+    borderColor: COLORS.maroon,
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: 'center',
   },
-  pdfBtnText: { color: '#4F46E5', fontWeight: '700', fontSize: 15 },
+  pdfBtnText: { color: COLORS.maroon, fontWeight: '700', fontSize: 15 },
   disabledBtn: { opacity: 0.6 },
 });

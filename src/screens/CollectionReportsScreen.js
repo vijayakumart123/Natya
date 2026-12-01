@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { COLORS } from '../theme/colors';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { PAYMENT_METHODS } from '../data/dummy';
@@ -127,7 +128,7 @@ export default function CollectionReportsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F6FA' },
+  container: { flex: 1, backgroundColor: COLORS.ivory },
   content: { padding: 16, paddingBottom: 32 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   denied: { color: '#DC2626', fontSize: 15 },
@@ -139,7 +140,7 @@ const styles = StyleSheet.create({
   },
   statCard: {
     width: '48%',
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
@@ -153,7 +154,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   greenText: { color: '#059669' },
-  indigoText: { color: '#4F46E5' },
+  indigoText: { color: COLORS.maroon },
   redText: { color: '#DC2626' },
   sectionTitle: {
     fontSize: 15,
@@ -163,7 +164,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 6,
@@ -176,7 +177,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: COLORS.ivory,
   },
   rowTitle: { fontSize: 14, fontWeight: '600', color: '#111827' },
   rowSub: { fontSize: 12, color: '#6B7280', marginTop: 2 },

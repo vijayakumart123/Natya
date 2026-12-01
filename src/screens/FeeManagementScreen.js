@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { COLORS } from '../theme/colors';
 import {
   View,
   Text,
@@ -150,7 +151,7 @@ export default function FeeManagementScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F6FA' },
+  container: { flex: 1, backgroundColor: COLORS.ivory },
   center: {
     flex: 1,
     alignItems: 'center',
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     padding: 16,
     borderRadius: 12,
     marginBottom: 10,
@@ -173,7 +174,7 @@ const styles = StyleSheet.create({
   amount: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: COLORS.maroon,
     marginVertical: 2,
   },
   status: { fontSize: 12 },
@@ -183,13 +184,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 16,
     bottom: 24,
-    backgroundColor: '#4F46E5',
+    backgroundColor: COLORS.maroon,
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderRadius: 30,
     elevation: 4,
   },
-  fabText: { color: '#fff', fontWeight: '700' },
+  fabText: { color: COLORS.ivory, fontWeight: '700' },
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -197,7 +198,7 @@ const styles = StyleSheet.create({
   },
   keyboardAvoid: { flex: 1 },
   sheet: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     padding: 20,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.gold,
     borderRadius: 10,
     padding: 12,
     marginBottom: 12,
@@ -219,12 +220,12 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
   btn: {
-    backgroundColor: '#4F46E5',
+    backgroundColor: COLORS.maroon,
     paddingHorizontal: 22,
     paddingVertical: 12,
     borderRadius: 10,
   },
-  btnGhost: { backgroundColor: '#F3F4F6' },
+  btnGhost: { backgroundColor: COLORS.ivory },
   ghostText: { color: '#374151', fontWeight: '600' },
-  saveText: { color: '#fff', fontWeight: '600' },
+  saveText: { color: COLORS.ivory, fontWeight: '600' },
 });

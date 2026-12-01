@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { COLORS } from '../theme/colors';
 import {
   View,
   Text,
@@ -74,8 +75,8 @@ export default function UserManagementScreen() {
   };
 
   const roleColor = {
-    SUPER_ADMIN: '#7C3AED',
-    ADMIN: '#2563EB',
+    SUPER_ADMIN: COLORS.maroon,
+    ADMIN: COLORS.maroon,
     USER: '#059669',
   };
 
@@ -207,14 +208,14 @@ export default function UserManagementScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F6FA' },
+  container: { flex: 1, backgroundColor: COLORS.ivory },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   deniedText: { color: '#DC2626', fontSize: 15 },
   listContent: { padding: 16, paddingBottom: 90 },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     padding: 16,
     borderRadius: 12,
     marginBottom: 10,
@@ -237,13 +238,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 16,
     bottom: 24,
-    backgroundColor: '#4F46E5',
+    backgroundColor: COLORS.maroon,
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderRadius: 30,
     elevation: 4,
   },
-  fabText: { color: '#fff', fontWeight: '700' },
+  fabText: { color: COLORS.ivory, fontWeight: '700' },
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -251,7 +252,7 @@ const styles = StyleSheet.create({
   },
   keyboardAvoid: { flex: 1 },
   sheet: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.ivory,
     padding: 20,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
@@ -264,7 +265,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.gold,
     borderRadius: 10,
     padding: 12,
     marginBottom: 12,
@@ -276,19 +277,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: COLORS.ivory,
   },
-  roleChipActive: { backgroundColor: '#4F46E5' },
+  roleChipActive: { backgroundColor: COLORS.maroon },
   roleChipText: { color: '#374151', fontWeight: '600' },
-  roleChipActiveText: { color: '#fff', fontWeight: '600' },
+  roleChipActiveText: { color: COLORS.ivory, fontWeight: '600' },
   row: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
   btn: {
-    backgroundColor: '#4F46E5',
+    backgroundColor: COLORS.maroon,
     paddingHorizontal: 22,
     paddingVertical: 12,
     borderRadius: 10,
   },
-  btnGhost: { backgroundColor: '#F3F4F6' },
+  btnGhost: { backgroundColor: COLORS.ivory },
   ghostText: { color: '#374151', fontWeight: '600' },
-  saveText: { color: '#fff', fontWeight: '600' },
+  saveText: { color: COLORS.ivory, fontWeight: '600' },
 });
