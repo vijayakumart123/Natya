@@ -2,13 +2,15 @@ const mysql = require('mysql2/promise');
 const fs = require('fs');
 const path = require('path');
 
-const caPath = process.env.DB_SSL_CA_PATH;
+const caPath = process.env.DB_SSL_CA_PATH
+  ? path.resolve(process.env.DB_SSL_CA_PATH)
+  : path.join(__dirname, '../certs/tidb-ca.pem');
 
 if (!process.env.DB_HOST || !process.env.DB_USER || !process.env.DB_PASSWORD) {
   throw new Error('Missing database environment variables');
 }
 
-if (!caPath || !fs.existsSync(path.resolve(caPath))) {
+if (!fs.existsSync(caPath)) {
   throw new Error('TiDB SSL CA certificate is missing');
 }
 
@@ -20,7 +22,7 @@ const DB_CONFIG = {
   database: process.env.DB_NAME || 'natya_billing',
 
   ssl: {
-    ca: fs.readFileSync(path.resolve(caPath)),
+    ca: fs.readFileSync(caPath),
     minVersion: 'TLSv1.2',
     rejectUnauthorized: true,
   },
