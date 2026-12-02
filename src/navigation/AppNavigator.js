@@ -56,6 +56,10 @@ export default function AppNavigator() {
       return undefined;
     }
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (drawerOpen) {
+        setDrawerOpen(false);
+        return true;
+      }
       if (stack.length > 1) {
         setStack(prev => prev.slice(0, -1));
         return true;
@@ -63,7 +67,7 @@ export default function AppNavigator() {
       return false;
     });
     return () => sub.remove();
-  }, [currentUser, stack.length]);
+  }, [currentUser, drawerOpen, stack.length]);
 
   if (!currentUser) {
     return <LoginScreen />;
@@ -87,7 +91,11 @@ export default function AppNavigator() {
       setStack(prev => [...prev.slice(0, -1), { name, params }]);
     },
     goBack: () => {
-      setStack(prev => (prev.length > 1 ? prev.slice(0, -1) : prev));
+      setStack(prev => {
+        if (prev.length > 1) return prev.slice(0, -1);
+        if (prev[0]?.name !== 'Home') return [{ name: 'Home', params: {} }];
+        return prev;
+      });
     },
     popToTop: () => {
       setStack([{ name: 'Home', params: {} }]);
@@ -176,7 +184,14 @@ export default function AppNavigator() {
                   style={styles.drawerItem}
                   onPress={() => {
                     setDrawerOpen(false);
-                    setStack([{ name, params: {} }]);
+                    setStack(
+                      name === 'Home'
+                        ? [{ name: 'Home', params: {} }]
+                        : [
+                            { name: 'Home', params: {} },
+                            { name, params: {} },
+                          ],
+                    );
                   }}
                 >
                   <Text style={styles.drawerIcon}>{icon}</Text>

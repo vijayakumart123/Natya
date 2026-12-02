@@ -13,9 +13,9 @@ The app's API address is in `src/api.js`. Android emulator uses `10.0.2.2`; for 
 
 ## SMS login codes
 
-Login uses Twilio Verify. Create a Twilio Verify Service, then copy `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_VERIFY_SERVICE_SID` from Twilio into `backend/.env`; restart the backend afterward. The app accepts 10-digit Indian mobile numbers and the server sends them as `+91` numbers. Keep provider credentials on the backend and out of the React Native app. SMS delivery and Verify are usage-billed; the project does not log or return OTP values.
+Login uses Twilio Verify by default. Set `OTP_MODE=twilio` and configure `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_VERIFY_SERVICE_SID` in `backend/.env` (or your deployment environment); the app accepts 10-digit Indian mobile numbers and the server sends them as `+91` numbers. Keep provider credentials on the backend and out of the React Native app. SMS delivery and Verify are usage-billed.
 
-For local testing without SMS, set `NODE_ENV=development` and `OTP_DEV_CODE=0000` in `backend/.env`. The app will display the test code message, and `0000` can sign in to registered, unblocked accounts. This bypass is only enabled in explicit development mode; leave both unset in production.
+For local testing without SMS, set `NODE_ENV=development`, `OTP_MODE=static`, and `OTP_DEV_CODE=0000` in `backend/.env`. Requesting a code does not contact Twilio or return the code in the API response; enter the configured value manually. Static mode can authenticate registered, unblocked accounts and is accepted only when `NODE_ENV` is `development` or `test`, so it is rejected in production. Static mode does not require any Twilio credentials. For Vercel, set `OTP_MODE=twilio` and the three Twilio variables for production. Use static mode only in a protected test deployment configured with `NODE_ENV=test`.
 
 ## WhatsApp PDF delivery
 

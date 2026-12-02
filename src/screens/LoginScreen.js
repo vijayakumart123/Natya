@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { COLORS } from '../theme/colors';
 import {
   ActivityIndicator,
   Alert,
+  BackHandler,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -22,6 +23,20 @@ export default function LoginScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    if (!otpSent || busy) return undefined;
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        setOtpSent(false);
+        setCode('');
+        setError('');
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [otpSent, busy]);
+
   const sendCode = async () => {
     const cleanMobile = mobile.trim();
     if (!/^\d{10}$/.test(cleanMobile)) {
@@ -39,7 +54,7 @@ export default function LoginScreen() {
     setOtpSent(true);
     setCode('');
     Alert.alert(
-      'Check your messages',
+      'Login code requested',
       result?.message ||
         'If this number is registered, a login code has been sent by SMS.',
     );
@@ -79,7 +94,7 @@ export default function LoginScreen() {
         </View>
         <Text style={styles.title}>Natya Billing</Text>
         <Text style={styles.subtitle}>
-          Sign in with a one-time code sent to your registered mobile.
+          Sign in with a one-time code for your registered mobile.
         </Text>
 
         <Text style={styles.label}>Mobile number</Text>
@@ -100,10 +115,10 @@ export default function LoginScreen() {
 
         {otpSent && (
           <>
-            <Text style={styles.label}>SMS code</Text>
+            <Text style={styles.label}>Login code</Text>
             <TextInput
               style={styles.input}
-              placeholder="Enter login code"
+              placeholder="Enter your login code"
               placeholderTextColor="#9CA3AF"
               keyboardType="number-pad"
               maxLength={10}

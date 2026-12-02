@@ -17,8 +17,29 @@ app.use(express.json());
 const asyncRoute = fn => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next);
 const graphVersion = process.env.WHATSAPP_API_VERSION || 'v27.0';
-const isDevOtpEnabled = () =>
-  process.env.NODE_ENV === 'development' && process.env.OTP_DEV_CODE === '0000';
+function getOtpMode() {
+  const mode = String(process.env.OTP_MODE || 'twilio').trim().toLowerCase();
+  if (mode !== 'static' && mode !== 'twilio') {
+    const error = new Error('OTP_MODE must be either "static" or "twilio".');
+    error.status = 503;
+    throw error;
+  }
+  if (mode === 'static') {
+    if (!['development', 'test'].includes(process.env.NODE_ENV)) {
+      console.error('[AUTH] Static OTP mode requires NODE_ENV=development or test.');
+      const error = new Error('Static OTP mode is only available in development or protected testing environments.');
+      error.status = 503;
+      throw error;
+    }
+    if (!/^\d{4,10}$/.test(process.env.OTP_DEV_CODE || '')) {
+      console.error('[AUTH] Static OTP mode requires a 4–10 digit OTP_DEV_CODE.');
+      const error = new Error('Static OTP mode is not configured correctly.');
+      error.status = 503;
+      throw error;
+    }
+  }
+  return mode;
+}
 
 function toWhatsAppNumber(mobile) {
   const digits = String(mobile || '').replace(/\D/g, '');
@@ -197,11 +218,16 @@ app.get('/health', (_req, res) => res.json({ ok: true }));
 app.post(
   '/api/auth/otp/request',
   asyncRoute(async (req, res) => {
+    const otpMode = getOtpMode();
     const mobile = String(req.body?.mobile || '').trim();
     if (!/^\d{10}$/.test(mobile))
       return res
         .status(400)
         .json({ error: 'Mobile number must contain exactly 10 digits' });
+    const requestMessage =
+      otpMode === 'static'
+        ? 'If this mobile number is registered, enter the configured testing code to continue.'
+        : 'If this mobile number is registered, a login code will be sent.';
     const [rows] = await getPool().query(
       'SELECT id, blocked FROM users WHERE mobile=? LIMIT 1',
       [mobile],
@@ -215,16 +241,13 @@ app.post(
       );
       return res
         .status(202)
-        .json({
-          message:
-            'If this mobile number is registered, a login code will be sent.',
-        });
+        .json({ message: requestMessage });
     }
-    if (isDevOtpEnabled()) {
-      console.info(`[AUTH] Development OTP enabled for user id=${rows[0].id}`);
+    if (otpMode === 'static') {
+      console.info(`[AUTH] Static development OTP request accepted for user id=${rows[0].id}`);
       return res
         .status(202)
-        .json({ message: 'Development testing code: 0000. No SMS was sent.' });
+        .json({ message: requestMessage });
     }
     await twilioVerify('Verifications', {
       To: toE164India(mobile),
@@ -243,6 +266,7 @@ app.post(
 app.post(
   '/api/auth/otp/verify',
   asyncRoute(async (req, res) => {
+    const otpMode = getOtpMode();
     const mobile = String(req.body?.mobile || '').trim();
     const code = String(req.body?.code || '').trim();
     if (!/^\d{10}$/.test(mobile))
@@ -252,8 +276,8 @@ app.post(
     if (!/^\d{4,10}$/.test(code))
       return res.status(400).json({ error: 'Enter the valid login code' });
     let verified = false;
-    if (isDevOtpEnabled()) {
-      verified = code === '0000';
+    if (otpMode === 'static') {
+      verified = code === process.env.OTP_DEV_CODE;
     } else {
       const verification = await twilioVerify('VerificationCheck', {
         To: toE164India(mobile),
