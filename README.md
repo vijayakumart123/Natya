@@ -9,13 +9,13 @@ React Native billing client with a local Node.js, Express, and MySQL backend.
 3. The first startup creates a Super Admin account with mobile `9000000001`. Sign in by requesting an SMS code. To use a different first admin mobile, set `INITIAL_USER_MOBILE` before first startup.
 4. In the project root, run `npm install`, then `npm start`; launch with `npm run android` or `npm run ios`.
 
-The app's API address is in `src/api.js`. Android emulator uses `10.0.2.2`; for a physical phone, change that host to the development computer's LAN IP. The phone and computer must share a network.
+The app's API address is configured centrally in `src/api.js`. Debug/testing builds (`__DEV__`) use `PREVIEW_API_URL` (or `NATYA_PREVIEW_API_URL` / `NATYA_API_URL`) when set, while release builds target Production (`https://natya-ecru.vercel.app/api`). For a local backend on an Android emulator use `http://10.0.2.2:3000/api`, or your computer's LAN IP for a physical phone on the same network.
 
-## SMS login codes
+## Login codes (Static OTP)
 
-Login uses Twilio Verify by default. Set `OTP_MODE=twilio` and configure `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_VERIFY_SERVICE_SID` in `backend/.env` (or your deployment environment); the app accepts 10-digit Indian mobile numbers and the server sends them as `+91` numbers. Keep provider credentials on the backend and out of the React Native app. SMS delivery and Verify are usage-billed.
+By default, login uses static OTP mode (`OTP_MODE=static`, `OTP_DEV_CODE=0000`) across local development, Preview, and Production without calling Twilio. Requesting a code checks that the mobile number belongs to an active, unblocked user and does not send an SMS or expose the code in API responses or logs; enter `0000` (or your configured `OTP_DEV_CODE`) to sign in.
 
-For local testing without SMS, set `NODE_ENV=development`, `OTP_MODE=static`, and `OTP_DEV_CODE=0000` in `backend/.env`. Requesting a code does not contact Twilio or return the code in the API response; enter the configured value manually. Static mode can authenticate registered, unblocked accounts and is accepted only when `NODE_ENV` is `development` or `test`, so it is rejected in production. Static mode does not require any Twilio credentials. For Vercel, set `OTP_MODE=twilio` and the three Twilio variables for production. Use static mode only in a protected test deployment configured with `NODE_ENV=test`.
+If you want to enable SMS delivery via Twilio Verify later, set `OTP_MODE=twilio` and configure `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_VERIFY_SERVICE_SID` in `backend/.env` (or your deployment environment); the app accepts 10-digit Indian mobile numbers and the server sends them as `+91` numbers. Keep provider credentials on the backend and out of the React Native app.
 
 ## WhatsApp PDF delivery
 

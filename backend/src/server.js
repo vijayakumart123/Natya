@@ -1,4 +1,10 @@
-require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
+const fs = require('fs');
+const path = require('path');
+
+const envPath = path.join(__dirname, '../.env');
+if (process.env.VERCEL !== '1' && fs.existsSync(envPath)) {
+  require('dotenv').config({ path: envPath, quiet: true });
+}
 const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
@@ -18,10 +24,43 @@ const asyncRoute = fn => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next);
 const graphVersion = process.env.WHATSAPP_API_VERSION || 'v27.0';
 
-function getOtpMode() {
-  const mode = String(process.env.OTP_MODE || 'twilio')
-    .trim()
-    .toLowerCase();
+function readEnv(name) {
+  return String(process.env[name] || '').trim();
+}
+
+function logOtpDiagnostics({
+  otpMode,
+  vercelEnv,
+  nodeEnv,
+  hasOtpDevCode,
+  staticAuthorized,
+}) {
+  console.info('[AUTH] OTP mode:', otpMode);
+  console.info('[AUTH] OTP environment:', {
+    otpMode,
+    vercelEnv: vercelEnv || 'none',
+    nodeEnv: nodeEnv || 'unset',
+    hasOtpDevCode,
+    staticAuthorized,
+  });
+}
+
+function getOtpConfig() {
+  const rawMode = readEnv('OTP_MODE').toLowerCase();
+  const vercelEnv = readEnv('VERCEL_ENV').toLowerCase();
+  const nodeEnv = readEnv('NODE_ENV').toLowerCase();
+  const configuredCode = readEnv('OTP_DEV_CODE');
+  const hasOtpDevCode = Boolean(configuredCode);
+  const mode = rawMode || 'static';
+  const staticAuthorized = mode === 'static';
+
+  logOtpDiagnostics({
+    otpMode: mode,
+    vercelEnv,
+    nodeEnv,
+    hasOtpDevCode,
+    staticAuthorized,
+  });
 
   if (!['static', 'twilio'].includes(mode)) {
     const error = new Error('Invalid OTP_MODE configuration.');
@@ -30,35 +69,41 @@ function getOtpMode() {
   }
 
   if (mode === 'static') {
-    // Allow static OTP only in explicitly configured,
-    // protected Vercel Preview deployments.
-    const isLocalTest = ['development', 'test'].includes(process.env.NODE_ENV);
-
-    const isProtectedPreview =
-      process.env.VERCEL === '1' &&
-      process.env.VERCEL_ENV === 'preview' &&
-      process.env.ALLOW_STATIC_OTP === 'true';
-
-    if (!isLocalTest && !isProtectedPreview) {
-      console.error('[AUTH] Static OTP is not allowed in this environment.');
-
+    const otpDevCode = configuredCode || '0000';
+    if (!/^\d{4,10}$/.test(otpDevCode)) {
+      console.error('[AUTH] Static OTP code is invalid.');
       const error = new Error(
-        'Static OTP is only available in development or protected Preview deployments.',
+        'Static OTP is not configured correctly. Set a 4-10 digit OTP_DEV_CODE.',
       );
       error.status = 503;
       throw error;
     }
 
-    if (!/^\d{4,10}$/.test(process.env.OTP_DEV_CODE || '')) {
-      const error = new Error('Static OTP is not configured correctly.');
-      error.status = 503;
-      throw error;
-    }
+    return { mode: 'static', otpDevCode };
   }
 
-  console.info('[AUTH] OTP mode:', mode);
+  if (
+    !readEnv('TWILIO_ACCOUNT_SID') ||
+    !readEnv('TWILIO_AUTH_TOKEN') ||
+    !readEnv('TWILIO_VERIFY_SERVICE_SID')
+  ) {
+    const error = new Error(
+      'SMS login is not configured. Add Twilio Verify credentials to the environment.',
+    );
+    error.status = 503;
+    throw error;
+  }
 
-  return mode;
+  return { mode: 'twilio', otpDevCode: '' };
+}
+
+function verifyStaticOtp(submittedCode, expectedCode) {
+  const submitted = Buffer.from(String(submittedCode || '').trim(), 'utf8');
+  const expected = Buffer.from(String(expectedCode || '').trim(), 'utf8');
+  if (!expected.length || submitted.length !== expected.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(submitted, expected);
 }
 
 function toWhatsAppNumber(mobile) {
@@ -71,22 +116,21 @@ function toE164India(mobile) {
   return digits.length === 10 ? `+91${digits}` : `+${digits}`;
 }
 
-async function twilioVerify(path, fields) {
-  const { TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SERVICE_SID } =
-    process.env;
-  if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN || !TWILIO_VERIFY_SERVICE_SID) {
+async function twilioVerify(endpoint, fields) {
+  const accountSid = readEnv('TWILIO_ACCOUNT_SID');
+  const authToken = readEnv('TWILIO_AUTH_TOKEN');
+  const verifyServiceSid = readEnv('TWILIO_VERIFY_SERVICE_SID');
+  if (!accountSid || !authToken || !verifyServiceSid) {
     const error = new Error(
-      'SMS login is not configured. Add Twilio Verify credentials to backend/.env.',
+      'SMS login is not configured. Add Twilio Verify credentials to the environment.',
     );
     error.status = 503;
     throw error;
   }
-  const auth = Buffer.from(
-    `${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`,
-  ).toString('base64');
+  const auth = Buffer.from(`${accountSid}:${authToken}`).toString('base64');
   const body = new URLSearchParams(fields);
   const response = await fetch(
-    `https://verify.twilio.com/v2/Services/${TWILIO_VERIFY_SERVICE_SID}/${path}`,
+    `https://verify.twilio.com/v2/Services/${verifyServiceSid}/${endpoint}`,
     {
       method: 'POST',
       headers: {
@@ -99,9 +143,9 @@ async function twilioVerify(path, fields) {
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
     console.error(
-      `[AUTH] Twilio Verify ${path} failed: status=${response.status} code=${
-        result.code || 'unknown'
-      }`,
+      `[AUTH] Twilio Verify ${endpoint} failed: status=${
+        response.status
+      } code=${result.code || 'unknown'}`,
     );
     const error = new Error(
       'Could not send or verify the login code. Check the SMS provider settings and try again.',
@@ -238,7 +282,7 @@ app.get('/health', (_req, res) => res.json({ ok: true }));
 app.post(
   '/api/auth/otp/request',
   asyncRoute(async (req, res) => {
-    const otpMode = getOtpMode();
+    const { mode: otpMode } = getOtpConfig();
     const mobile = String(req.body?.mobile || '').trim();
     if (!/^\d{10}$/.test(mobile))
       return res
@@ -263,7 +307,7 @@ app.post(
     }
     if (otpMode === 'static') {
       console.info(
-        `[AUTH] Static development OTP request accepted for user id=${rows[0].id}`,
+        `[AUTH] Static testing OTP request accepted for user id=${rows[0].id}`,
       );
       return res.status(202).json({ message: requestMessage });
     }
@@ -272,17 +316,14 @@ app.post(
       Channel: 'sms',
     });
     console.info(`[AUTH] Login OTP requested for user id=${rows[0].id}`);
-    return res.status(202).json({
-      message:
-        'If this mobile number is registered, a login code will be sent.',
-    });
+    return res.status(202).json({ message: requestMessage });
   }),
 );
 
 app.post(
   '/api/auth/otp/verify',
   asyncRoute(async (req, res) => {
-    const otpMode = getOtpMode();
+    const { mode: otpMode, otpDevCode } = getOtpConfig();
     const mobile = String(req.body?.mobile || '').trim();
     const code = String(req.body?.code || '').trim();
     if (!/^\d{10}$/.test(mobile))
@@ -293,7 +334,7 @@ app.post(
       return res.status(400).json({ error: 'Enter the valid login code' });
     let verified = false;
     if (otpMode === 'static') {
-      verified = code === process.env.OTP_DEV_CODE;
+      verified = verifyStaticOtp(code, otpDevCode);
     } else {
       const verification = await twilioVerify('VerificationCheck', {
         To: toE164India(mobile),
@@ -931,8 +972,6 @@ async function start() {
     const root = await createRootConnection();
     await root.query(`CREATE DATABASE IF NOT EXISTS \`${DB_CONFIG.database}\``);
     await root.end();
-    const fs = require('fs');
-    const path = require('path');
     const schema = fs.readFileSync(
       path.join(__dirname, 'db/schema.sql'),
       'utf8',

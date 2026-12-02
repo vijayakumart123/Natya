@@ -1,4 +1,52 @@
-export const API_URL = 'https://natya-ecru.vercel.app/api';
+const PRODUCTION_API_URL = 'https://natya-ecru.vercel.app/api';
+
+// Configure your Vercel Preview deployment API URL here (ending with /api),
+// or provide NATYA_PREVIEW_API_URL / NATYA_API_URL via environment configuration.
+const PREVIEW_API_URL = '';
+
+function normalizeApiUrl(url) {
+  return String(url || '')
+    .trim()
+    .replace(/\/+$/, '');
+}
+
+export function resolveApiEnvironment({
+  envName = typeof process !== 'undefined' ? process.env?.NATYA_API_ENV : '',
+  isDev = typeof __DEV__ !== 'undefined' ? __DEV__ : false,
+} = {}) {
+  const normalized = String(envName || '')
+    .trim()
+    .toLowerCase();
+  if (normalized === 'preview' || normalized === 'production') {
+    return normalized;
+  }
+  return isDev ? 'preview' : 'production';
+}
+
+export function resolveApiUrl({
+  envApiUrl = typeof process !== 'undefined' ? process.env?.NATYA_API_URL : '',
+  previewApiUrl = typeof process !== 'undefined'
+    ? process.env?.NATYA_PREVIEW_API_URL || PREVIEW_API_URL
+    : PREVIEW_API_URL,
+  envName = typeof process !== 'undefined' ? process.env?.NATYA_API_ENV : '',
+  isDev = typeof __DEV__ !== 'undefined' ? __DEV__ : false,
+} = {}) {
+  const explicitUrl = normalizeApiUrl(envApiUrl);
+  if (explicitUrl) {
+    return explicitUrl;
+  }
+  if (resolveApiEnvironment({ envName, isDev }) === 'preview') {
+    const previewUrl = normalizeApiUrl(previewApiUrl);
+    if (previewUrl) {
+      return previewUrl;
+    }
+  }
+  return PRODUCTION_API_URL;
+}
+
+export const API_ENV = resolveApiEnvironment();
+export const API_URL = resolveApiUrl();
+
 let sessionToken = null;
 export const setSessionToken = token => {
   sessionToken = token;
