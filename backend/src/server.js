@@ -17,27 +17,47 @@ app.use(express.json());
 const asyncRoute = fn => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next);
 const graphVersion = process.env.WHATSAPP_API_VERSION || 'v27.0';
+
 function getOtpMode() {
-  const mode = String(process.env.OTP_MODE || 'twilio').trim().toLowerCase();
-  if (mode !== 'static' && mode !== 'twilio') {
-    const error = new Error('OTP_MODE must be either "static" or "twilio".');
+  const mode = String(process.env.OTP_MODE || 'twilio')
+    .trim()
+    .toLowerCase();
+
+  if (!['static', 'twilio'].includes(mode)) {
+    const error = new Error('Invalid OTP_MODE configuration.');
     error.status = 503;
     throw error;
   }
+
   if (mode === 'static') {
-    if (!['development', 'test'].includes(process.env.NODE_ENV)) {
-      console.error('[AUTH] Static OTP mode requires NODE_ENV=development or test.');
-      const error = new Error('Static OTP mode is only available in development or protected testing environments.');
+    // Allow static OTP only in explicitly configured,
+    // protected Vercel Preview deployments.
+    const isLocalTest = ['development', 'test'].includes(process.env.NODE_ENV);
+
+    const isProtectedPreview =
+      process.env.VERCEL === '1' &&
+      process.env.VERCEL_ENV === 'preview' &&
+      process.env.ALLOW_STATIC_OTP === 'true';
+
+    if (!isLocalTest && !isProtectedPreview) {
+      console.error('[AUTH] Static OTP is not allowed in this environment.');
+
+      const error = new Error(
+        'Static OTP is only available in development or protected Preview deployments.',
+      );
       error.status = 503;
       throw error;
     }
+
     if (!/^\d{4,10}$/.test(process.env.OTP_DEV_CODE || '')) {
-      console.error('[AUTH] Static OTP mode requires a 4–10 digit OTP_DEV_CODE.');
-      const error = new Error('Static OTP mode is not configured correctly.');
+      const error = new Error('Static OTP is not configured correctly.');
       error.status = 503;
       throw error;
     }
   }
+
+  console.info('[AUTH] OTP mode:', mode);
+
   return mode;
 }
 
@@ -239,27 +259,23 @@ app.post(
           -4,
         )}`,
       );
-      return res
-        .status(202)
-        .json({ message: requestMessage });
+      return res.status(202).json({ message: requestMessage });
     }
     if (otpMode === 'static') {
-      console.info(`[AUTH] Static development OTP request accepted for user id=${rows[0].id}`);
-      return res
-        .status(202)
-        .json({ message: requestMessage });
+      console.info(
+        `[AUTH] Static development OTP request accepted for user id=${rows[0].id}`,
+      );
+      return res.status(202).json({ message: requestMessage });
     }
     await twilioVerify('Verifications', {
       To: toE164India(mobile),
       Channel: 'sms',
     });
     console.info(`[AUTH] Login OTP requested for user id=${rows[0].id}`);
-    return res
-      .status(202)
-      .json({
-        message:
-          'If this mobile number is registered, a login code will be sent.',
-      });
+    return res.status(202).json({
+      message:
+        'If this mobile number is registered, a login code will be sent.',
+    });
   }),
 );
 
@@ -289,12 +305,10 @@ app.post(
       console.warn(
         `[AUTH] Invalid/expired OTP for mobile ending ${mobile.slice(-4)}`,
       );
-      return res
-        .status(401)
-        .json({
-          error:
-            'The login code is invalid or expired. Request a new code and try again.',
-        });
+      return res.status(401).json({
+        error:
+          'The login code is invalid or expired. Request a new code and try again.',
+      });
     }
     const [rows] = await getPool().query(
       'SELECT * FROM users WHERE mobile=? LIMIT 1',
@@ -307,11 +321,9 @@ app.post(
           -4,
         )}`,
       );
-      return res
-        .status(401)
-        .json({
-          error: 'This account is unavailable. Contact your administrator.',
-        });
+      return res.status(401).json({
+        error: 'This account is unavailable. Contact your administrator.',
+      });
     }
     const { password_hash, ...safeUser } = user;
     console.info(`[AUTH] OTP login successful for user id=${user.id}`);
