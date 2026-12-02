@@ -1,4 +1,4 @@
-export const API_URL = 'http://10.172.255.109:3000/api';
+export const API_URL = 'https://natya-ecru.vercel.app/api';
 let sessionToken = null;
 export const setSessionToken = token => {
   sessionToken = token;

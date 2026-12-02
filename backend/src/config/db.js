@@ -1,13 +1,33 @@
 const mysql = require('mysql2/promise');
+const fs = require('fs');
+const path = require('path');
+
+const caPath = process.env.DB_SSL_CA_PATH;
+
+if (!process.env.DB_HOST || !process.env.DB_USER || !process.env.DB_PASSWORD) {
+  throw new Error('Missing database environment variables');
+}
+
+if (!caPath || !fs.existsSync(path.resolve(caPath))) {
+  throw new Error('TiDB SSL CA certificate is missing');
+}
 
 const DB_CONFIG = {
-  host: process.env.DB_HOST || '127.0.0.1',
-  port: Number(process.env.DB_PORT || 3306),
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || 'root',
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT || 4000),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME || 'natya_billing',
+
+  ssl: {
+    ca: fs.readFileSync(path.resolve(caPath)),
+    minVersion: 'TLSv1.2',
+    rejectUnauthorized: true,
+  },
+
   waitForConnections: true,
-  connectionLimit: 10,
+  connectionLimit: 5,
+  queueLimit: 0,
   decimalNumbers: true,
 };
 
@@ -22,10 +42,8 @@ function getPool() {
 
 async function createRootConnection() {
   return mysql.createConnection({
-    host: DB_CONFIG.host,
-    port: DB_CONFIG.port,
-    user: DB_CONFIG.user,
-    password: DB_CONFIG.password,
+    ...DB_CONFIG,
+    database: undefined,
     multipleStatements: true,
   });
 }
