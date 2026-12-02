@@ -136,6 +136,7 @@ export const AppProvider = ({ children }) => {
     setFees([]);
     setCustomers([]);
     setBills([]);
+    setBillItems([]);
     setPayments([]);
     setReceipts([]);
   };

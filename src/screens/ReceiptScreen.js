@@ -157,15 +157,15 @@ export default function ReceiptScreen({ route }) {
         </Text>
       </View>
 
-      {/* <TouchableOpacity
+      <TouchableOpacity
         style={[styles.whatsappBtn, busy && styles.disabledBtn]}
         onPress={onSendPdfWhatsApp}
         disabled={busy}
       >
-      <Text style={styles.btnText}>
-          {busy ? 'Please wait…' : 'Send PDF via WhatsApp'}
+        <Text style={styles.btnText}>
+          {busy ? 'Preparing receipt…' : 'Send PDF via WhatsApp'}
         </Text> 
-      </TouchableOpacity> */}
+      </TouchableOpacity>
 
       <TouchableOpacity
         style={[styles.shareBtn, busy && styles.disabledBtn]}

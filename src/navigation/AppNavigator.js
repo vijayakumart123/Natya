@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { COLORS } from '../theme/colors';
 import {
   BackHandler,
+  Alert,
   Modal,
   StyleSheet,
   Text,
@@ -46,6 +47,11 @@ export default function AppNavigator() {
   const insets = useSafeAreaInsets();
   const [stack, setStack] = useState([{ name: 'Home', params: {} }]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const stackRef = useRef(stack);
+  const drawerOpenRef = useRef(drawerOpen);
+  const exitPromptOpen = useRef(false);
+  stackRef.current = stack;
+  drawerOpenRef.current = drawerOpen;
 
   useEffect(() => {
     setStack([{ name: 'Home', params: {} }]);
@@ -56,18 +62,53 @@ export default function AppNavigator() {
       return undefined;
     }
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (drawerOpen) {
+      if (drawerOpenRef.current) {
         setDrawerOpen(false);
         return true;
       }
-      if (stack.length > 1) {
-        setStack(prev => prev.slice(0, -1));
+      const currentStack = stackRef.current;
+      if (currentStack.length > 1) {
+        setStack(prev => (prev.length > 1 ? prev.slice(0, -1) : prev));
         return true;
       }
-      return false;
+      if (currentStack[0]?.name !== 'Home') {
+        setStack([{ name: 'Home', params: {} }]);
+        return true;
+      }
+      if (!exitPromptOpen.current) {
+        exitPromptOpen.current = true;
+        Alert.alert(
+          'Exit Natya Billing?',
+          'Are you sure you want to close the app?',
+          [
+            {
+              text: 'Stay',
+              style: 'cancel',
+              onPress: () => {
+                exitPromptOpen.current = false;
+              },
+            },
+            {
+              text: 'Exit',
+              style: 'destructive',
+              onPress: () => {
+                exitPromptOpen.current = false;
+                BackHandler.exitApp();
+              },
+            },
+          ],
+          {
+            cancelable: false,
+            onDismiss: () => {
+              exitPromptOpen.current = false;
+            },
+          },
+        );
+      }
+      return true;
     });
     return () => sub.remove();
-  }, [currentUser, drawerOpen, stack.length]);
+  }, [currentUser]);
 
   if (!currentUser) {
     return <LoginScreen />;
@@ -82,7 +123,13 @@ export default function AppNavigator() {
       if (!SCREENS[name]) {
         return;
       }
-      setStack(prev => [...prev, { name, params }]);
+      setStack(prev => {
+        const current = prev[prev.length - 1];
+        if (current?.name === name && sameParams(current.params, params)) {
+          return prev;
+        }
+        return [...prev, { name, params }];
+      });
     },
     replace: (name, params = {}) => {
       if (!SCREENS[name]) {
@@ -218,6 +265,15 @@ export default function AppNavigator() {
 
 function organizationLabel(user) {
   return user?.name ? 'Natya Billing' : 'Menu';
+}
+
+function sameParams(left = {}, right = {}) {
+  const leftKeys = Object.keys(left);
+  const rightKeys = Object.keys(right);
+  return (
+    leftKeys.length === rightKeys.length &&
+    leftKeys.every(key => left[key] === right[key])
+  );
 }
 
 const styles = StyleSheet.create({
